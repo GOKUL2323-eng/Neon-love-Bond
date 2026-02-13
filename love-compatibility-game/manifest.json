@@ -1,0 +1,70 @@
+{
+  "name": "Neon Love & Bond - Compatibility Game",
+  "short_name": "Neon Bond",
+  "description": "Discover love compatibility with quizzes, spin the wheel, and AI predictions. Play interactive games, share moments, and explore your bond!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "scope": "./",
+  "background_color": "#050510",
+  "theme_color": "#ff00ff",
+  "orientation": "portrait-primary",
+  "categories": ["entertainment", "games"],
+  "screenshots": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "form_factor": "wide"
+    }
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play Bond Quiz",
+      "short_name": "Quiz",
+      "description": "Test how well you know each other",
+      "url": "./index.html?module=quiz",
+      "icons": [{ "src": "icon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "Spin Love Wheel",
+      "short_name": "Wheel",
+      "description": "Spin the fate wheel and discover your destiny",
+      "url": "./index.html?module=spin",
+      "icons": [{ "src": "icon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "FLAMES Calculator",
+      "short_name": "FLAMES",
+      "description": "Classic FLAMES love calculator game",
+      "url": "./index.html?module=flames",
+      "icons": [{ "src": "icon.svg", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false
+}

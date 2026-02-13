@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description"
+        content="The Ultimate Love & Fun Mini-Game Platform! Play quizzes, spin the wheel, and get AI love predictions.">
+    <meta name="theme-color" content="#050510">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Neon Love & Bond ⚡</title>
+    <link rel="stylesheet" href="style.css?v=5">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@300;400;600;700;800&family=Nunito:wght@400;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker Registered!', reg))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <div class="background-animation" id="bg-animation"></div>
+
+    <!-- APP SHELL -->
+    <div class="app-layout">
+
+        <!-- HEADER (Sticky Top) -->
+        <header class="app-header">
+            <div class="header-left">
+                <button id="burger-btn" class="nav-btn" onclick="toggleDrawer()">☰</button>
+                <div class="logo">Neon Bond ⚡</div>
+            </div>
+            <!-- Horizontal Nav for Desktop/Large Screens -->
+            <nav class="header-nav-horizontal">
+                <button class="nav-link active" onclick="switchTab('view-home')">Home</button>
+                <button class="nav-link" onclick="switchTab('view-games')">Games</button>
+                <button class="nav-link" onclick="switchTab('view-history')">History</button>
+                <button class="nav-link" onclick="switchTab('view-settings')">Settings</button>
+            </nav>
+            <button id="theme-btn" class="nav-btn">✨</button>
+        </header>
+
+        <!-- SIDE DRAWER (DASHBOARD) -->
+        <div id="drawer-overlay" class="drawer-overlay hidden" onclick="toggleDrawer()"></div>
+        <aside id="burger-drawer" class="burger-drawer hidden">
+            <div class="drawer-header">
+                <h3>Bond Insights 💎</h3>
+                <button class="close-btn" onclick="toggleDrawer()">✕</button>
+            </div>
+            <div class="drawer-content" id="dashboard-container">
+                <!-- Dashboard content moves here dynamically or is kept here -->
+                <!-- Bond Hero Section -->
+                <div class="bond-hero">
+                    <div class="bond-avatars">
+                        <div class="avatar" id="hero-avatar-1">👤</div>
+                        <div class="heart-icon">💖</div>
+                        <div class="avatar" id="hero-avatar-2">👤</div>
+                    </div>
+                    <h1 class="hero-title" id="bond-hero-title">Bond Dashboard</h1>
+                    <div class="bond-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="bond-days-count">0</span>
+                            <span class="stat-label">Days Together</span>
+                        </div>
+                        <div class="stat-item level-item">
+                            <span class="stat-value neon-glow" id="bond-level">Nebula</span>
+                            <span class="stat-label">Bond Rank</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bond Insights Header -->
+                <h2 class="section-title">Bond Insights 📡</h2>
+
+                <div class="dashboard-grid">
+                    <!-- Card 1: Origin Story -->
+                    <div class="glass-card dashboard-card origin-card">
+                        <h3>Origin Story 📖</h3>
+                        <div class="info-row">
+                            <span class="label">First Met:</span>
+                            <span class="value" id="dash-met-date">Unknown</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Location:</span>
+                            <span class="value" id="dash-met-where">Mystery</span>
+                        </div>
+                        <div class="anniversary-countdown" id="dash-anniversary-msg">
+                            Calculating next milestone...
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Lover's Details -->
+                    <div class="glass-card dashboard-card lover-card">
+                        <h3>Lover's Corner 💖</h3>
+                        <div class="info-row">
+                            <span class="label">Nickname:</span>
+                            <span class="value" id="dash-nickname">Not set</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Birthday:</span>
+                            <span class="value" id="dash-birthday">Private</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Bond Type:</span>
+                            <span class="value" id="dash-bond-type">Love ❤️</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Vibe Map (Interests) -->
+                    <div class="glass-card dashboard-card vibe-card">
+                        <h3>Vibe Map 📡</h3>
+                        <p>Total Resonance Detected</p>
+                        <div class="tags-container" id="dash-interests">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Future Vision -->
+                    <div class="glass-card dashboard-card future-card">
+                        <h3>Future Vision 🚀</h3>
+                        <div class="quote-box">
+                            <p id="dash-dreams" class="quote-text">"Our journey is just beginning."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIDE DRAWER NAVIGATION (Horizontal Layout) -->
+                <nav class="drawer-nav-horizontal">
+                    <button class="drawer-nav-item active" id="nav-btn-home" onclick="switchTab('view-home')">
+                        <span class="icon">🏠</span>
+                        <span class="label">Home</span>
+                    </button>
+                    <button class="drawer-nav-item" id="nav-btn-games" onclick="switchTab('view-games')">
+                        <span class="icon">💠</span>
+                        <span>Games</span>
+                    </button>
+                    <button class="drawer-nav-item" id="nav-btn-profile" onclick="switchTab('view-profile')">
+                        <span class="icon">👤</span>
+                        <span>Profile</span>
+                    </button>
+                    <button class="drawer-nav-item" id="nav-btn-history" onclick="switchTab('view-history')">
+                        <span class="icon">📜</span>
+                        <span class="label">History</span>
+                    </button>
+                    <button class="drawer-nav-item" id="nav-btn-settings" onclick="switchTab('view-settings')">
+                        <span class="icon">⚙️</span>
+                        <span class="label">Settings</span>
+                    </button>
+                </nav>
+
+                <!-- Footer Tools -->
+                <div class="dashboard-footer">
+                    <div class="mt-20">
+                        <button class="btn-ghost btn-sm" onclick="resetProfile()">Reset Bond / New Profile 🔄</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA (Scrollable) -->
+        <main class="content-area" id="main-content">
+
+            <!-- Game Modules Container (Global Overlays) -->
+            <div id="game-overlay-container" class="hidden">
+                <button class="back-btn" onclick="closeGame()">⬅️ &nbsp;Hub</button>
+
+                <!-- MODULE: QUIZ -->
+                <div id="quiz-module" class="game-module hidden">
+                    <div id="start-screen" class="screen active">
+                        <h2>Bond Quiz 💑</h2>
+                        <p>How well do you know each other?</p>
+                        <button id="start-btn" class="btn-primary">Start Check 🚀</button>
+                    </div>
+                    <div id="quiz-screen" class="screen hidden">
+                        <div class="progress-bar">
+                            <div id="progress-fill"></div>
+                        </div>
+                        <h2 id="question-text">Question...</h2>
+                        <div id="options-container" class="options-grid"></div>
+                    </div>
+                    <div id="loading-screen" class="screen hidden">
+                        <div class="center-loader">
+                            <div class="heart-loader"></div>
+                            <p class="mt-20">Analyzing Vibe...</p>
+                        </div>
+                    </div>
+                    <div id="result-screen" class="screen hidden">
+                        <div class="score-circle"><span id="score-percentage">0%</span></div>
+                        <h2 id="result-title">Title</h2>
+                        <p id="result-message">Message</p>
+                        <button id="save-result-btn" class="btn-secondary">💾 Save Data</button>
+                        <button id="restart-btn" class="btn-primary">Re-Scan 🔄</button>
+                    </div>
+                </div>
+
+                <!-- MODULE: RADAR -->
+                <div id="radar-module" class="game-module hidden">
+                    <h2>Compatibility Radar 📡</h2>
+                    <div class="radar-chart-container" style="position: relative; height: 300px; width: 100%;">
+                        <div class="skill-bars">
+                            <div class="skill-bar">
+                                <span>Vibe</span>
+                                <div class="progress-bar">
+                                    <div class="fill" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <span>Trust</span>
+                                <div class="progress-bar">
+                                    <div class="fill" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <span>Fun</span>
+                                <div class="progress-bar">
+                                    <div class="fill" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            <div class="skill-bar">
+                                <span>Crazy</span>
+                                <div class="progress-bar">
+                                    <div class="fill" style="width: 80%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-center neon-text" id="radar-summary">High Resonance Detected!</p>
+                </div>
+
+                <!-- MODULE: FUTURE VISION -->
+                <div id="future-module" class="game-module hidden">
+                    <h2>Future Vision 🔮</h2>
+                    <div class="terminal-view">
+                        <p id="future-text" class="typing-text">Initializing temporal scan...</p>
+                    </div>
+                    <button class="btn-primary" onclick="generateFuture()">Generate Timeline 🎲</button>
+                </div>
+
+                <!-- MODULE: TIMELINE -->
+                <div id="timeline-module" class="game-module hidden">
+                    <h2>Bond Timeline 🕰️</h2>
+                    <div class="timeline-container" id="timeline-content">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- MODULE: LETTER -->
+                <div id="letter-module" class="game-module hidden">
+                    <h2>AI Message ✉️</h2>
+                    <div class="letter-paper">
+                        <p id="ai-letter-content">Generating sweet message...</p>
+                    </div>
+                    <button class="btn-primary" onclick="generateLetter()">New Message 💌</button>
+                </div>
+
+                <!-- MODULE: SPIN -->
+                <div id="spin-module" class="game-module hidden">
+                    <h2>Love Wheel 🎡</h2>
+                    <div class="wheel-container">
+                        <div class="wheel" id="wheel">
+                            <div class="wheel-segment" style="--i:1; --clr:#ff3366;"><span>Soulmate</span></div>
+                            <div class="wheel-segment" style="--i:2; --clr:#7209b7;"><span>Bestie</span></div>
+                            <div class="wheel-segment" style="--i:3; --clr:#ffd166;"><span>Crush</span></div>
+                            <div class="wheel-segment" style="--i:4; --clr:#3a86ff;"><span>Enemy</span></div>
+                            <div class="wheel-segment" style="--i:5; --clr:#8338ec;"><span>Married</span></div>
+                            <div class="wheel-segment" style="--i:6; --clr:#ff006e;"><span>Stranger</span></div>
+                        </div>
+                        <div class="wheel-pointer">🔻</div>
+                    </div>
+                    <button id="spin-btn" class="btn-primary">Spin Now! 🎲</button>
+                    <div id="spin-result" class="result-box hidden"></div>
+                </div>
+
+                <!-- MODULE: AI -->
+                <div id="ai-module" class="game-module hidden">
+                    <h2>AI Oracle 🤖</h2>
+                    <input type="text" id="ai-name1" placeholder="Person A">
+                    <input type="text" id="ai-name2" placeholder="Person B">
+                    <button id="generate-ai-btn" class="btn-primary">Predict 🔮</button>
+                    <div id="ai-output" class="ai-message-box hidden"></div>
+                </div>
+
+                <!-- MODULE: DAILY -->
+                <div id="daily-module" class="game-module hidden">
+                    <h2>Daily Vibe 📅</h2>
+                    <div class="daily-card">
+                        <h3 id="daily-date">Date</h3>
+                        <p id="daily-quote">"Quote"</p>
+                        <div class="rating">⭐⭐⭐⭐☆</div>
+                    </div>
+                </div>
+
+                <!-- MODULE: TOD -->
+                <div id="tod-module" class="game-module hidden">
+                    <h2>Truth or Dare 😈</h2>
+                    <div class="tod-card">
+                        <h2 id="tod-type">?</h2>
+                        <p id="tod-text">Pick one!</p>
+                    </div>
+                    <div class="options-grid">
+                        <button class="btn-primary" onclick="tod('truth')" style="background:#3a86ff">Truth
+                            😇</button>
+                        <button class="btn-primary" onclick="tod('dare')" style="background:#ff006e">Dare
+                            😈</button>
+                    </div>
+                </div>
+
+                <!-- MODULE: FLAMES -->
+                <div id="flames-module" class="game-module hidden">
+                    <h2>🔥 FLAMES Calculator 🔥</h2>
+                    <div class="input-group">
+                        <input type="text" id="flames-name1" placeholder="Your Name">
+                        <span class="vs-badge">+</span>
+                        <input type="text" id="flames-name2" placeholder="Crush's Name">
+                    </div>
+                    <button id="flames-btn" class="btn-primary">Calculate ❤️</button>
+                    <div id="flames-result" class="result-box hidden">
+                        <h1 id="flames-output">?</h1>
+                        <p id="flames-desc">Meaning...</p>
+                    </div>
+                </div>
+
+                <!-- MODULE: LIE DETECTOR -->
+                <div id="lie-module" class="game-module hidden">
+                    <h2>🤥 Lie Detector 🕵️</h2>
+                    <p>Place your finger on the scanner and speak!</p>
+                    <div class="fingerprint-container" id="lie-scanner">
+                        <div class="scan-line"></div>
+                        <div class="fingerprint-icon">🖐️</div>
+                    </div>
+                    <div id="lie-status">Ready to scan...</div>
+                    <div id="lie-result" class="result-box hidden">
+                        <h2 id="lie-output">TRUTH</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: HOME -->
+            <section id="view-home" class="tab-view active">
+
+                <!-- BOND ANALYSIS DASHBOARD (shown when profile exists) -->
+                <div id="bond-analysis-view" class="hidden">
+                    <!-- Hero with Names & Compatibility -->
+                    <div class="bond-analysis-hero">
+                        <div class="bond-names-display">
+                            <span class="name-1" id="analysis-name1">You</span>
+                            <span class="heart-connector">💖</span>
+                            <span class="name-2" id="analysis-name2">Them</span>
+                        </div>
+
+                        <!-- Compatibility Score Circle -->
+                        <div class="compatibility-score-container">
+                            <svg class="score-ring" viewBox="0 0 200 200">
+                                <circle class="score-ring-bg" cx="100" cy="100" r="85" />
+                                <circle class="score-ring-fill" id="score-ring-progress" cx="100" cy="100" r="85" />
+                            </svg>
+                            <div class="score-content">
+                                <div class="score-number" id="compatibility-score">0</div>
+                                <div class="score-label">Bond Strength</div>
+                            </div>
+                        </div>
+
+                        <p class="compatibility-message" id="compatibility-message">Calculating your cosmic
+                            connection...</p>
+                    </div>
+
+                    <!-- Quick Stats Grid -->
+                    <div class="quick-stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-value" id="stat-days">0</div>
+                            <div class="stat-label">Days Together</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🌟</div>
+                            <div class="stat-value" id="stat-level">Nebula</div>
+                            <div class="stat-label">Bond Level</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-value" id="stat-interests">0</div>
+                            <div class="stat-label">Shared Vibes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🎂</div>
+                            <div class="stat-value" id="stat-next-milestone">--</div>
+                            <div class="stat-label">Next Milestone</div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Insight Card -->
+                    <div class="daily-insight-card glass-card">
+                        <h3>💡 Today's Bond Insight</h3>
+                        <p class="insight-text" id="daily-insight-text">Loading your daily wisdom...</p>
+                        <small class="insight-date" id="insight-date"></small>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <h2 class="section-title">Quick Actions 🎮</h2>
+                    <div class="quick-actions-grid">
+                        <div class="quick-action-card" onclick="openGame('quiz-module')">
+                            <div class="action-icon">💘</div>
+                            <h4>Bond Quiz</h4>
+                            <p>Test your connection</p>
+                        </div>
+                        <div class="quick-action-card" onclick="openGame('flames-module')">
+                            <div class="action-icon">🔥</div>
+                            <h4>FLAMES</h4>
+                            <p>Classic love test</p>
+                        </div>
+                        <div class="quick-action-card" onclick="openGame('future-module')">
+                            <div class="action-icon">🔮</div>
+                            <h4>Future Vision</h4>
+                            <p>See what's ahead</p>
+                        </div>
+                        <div class="quick-action-card" onclick="switchTab('view-games')">
+                            <div class="action-icon">💠</div>
+                            <h4>All Games</h4>
+                            <p>Explore everything</p>
+                        </div>
+                    </div>
+
+                    <!-- Edit Profile Button -->
+                    <div class="text-center mt-40">
+                        <button class="btn-ghost" onclick="showEditProfile()">✏️ Edit Bond Profile</button>
+                    </div>
+                </div>
+
+                <!-- SETUP WIZARD (shown when no profile or editing) -->
+                <div id="setup-wizard-view">
+                    <div class="hero-section">
+                        <h1 class="hero-title">Create Your <br><span class="highlight">Bond Profile</span> 🔐</h1>
+                        <p class="hero-subtitle">Let's analyze your connection! (Stored locally only)</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <form id="setup-form">
+                            <!-- Step 1: Identities -->
+                            <div class="wizard-step active" id="step-1">
+                                <h3>Step 1: The Duo 👥</h3>
+                                <input type="text" id="setup-name1" placeholder="Your Name" required>
+                                <input type="text" id="setup-name2" placeholder="Their Name" required>
+                                <label>Bond Type:</label>
+                                <select id="setup-bond-type">
+                                    <option value="friend">Besties 💛</option>
+                                    <option value="love">Love ❤️</option>
+                                    <option value="crush">Crush 💫</option>
+                                    <option value="rival">Friendly Rivals ⚔️</option>
+                                </select>
+                                <input type="text" id="setup-nickname" placeholder="Their Nickname (e.g. Honey, Champ)">
+                                <label>Their Birthday (Optional):</label>
+                                <input type="date" id="setup-birthday">
+                                <button type="button" class="btn-primary" onclick="nextStep(2)">Next: Origin Story
+                                    ➡️</button>
+                            </div>
+
+                            <!-- Step 2: History -->
+                            <div class="wizard-step hidden" id="step-2">
+                                <h3>Step 2: Origin Story 📖</h3>
+                                <label>When did you meet?</label>
+                                <input type="date" id="setup-date-met">
+                                <label>Where did you meet?</label>
+                                <select id="setup-met-where">
+                                    <option value="school">School/College 🎓</option>
+                                    <option value="online">Online 🌐</option>
+                                    <option value="friends">Through Friends 🤝</option>
+                                    <option value="party">Party/Event 🎉</option>
+                                    <option value="work">Work 💼</option>
+                                    <option value="destiny">Total Mystery 🔮</option>
+                                </select>
+                                <button type="button" class="btn-secondary" onclick="prevStep(1)">⬅️ Back</button>
+                                <button type="button" class="btn-primary" onclick="nextStep(3)">Next: The Vibe
+                                    ➡️</button>
+                            </div>
+
+                            <!-- Step 3: Interests -->
+                            <div class="wizard-step hidden" id="step-3">
+                                <h3>Step 3: The Vibe 🎵</h3>
+                                <p>Select shared interests:</p>
+                                <div class="tags-container" id="interest-tags">
+                                    <span class="tag" onclick="toggleTag(this)">Music 🎵</span>
+                                    <span class="tag" onclick="toggleTag(this)">Gaming 🎮</span>
+                                    <span class="tag" onclick="toggleTag(this)">Food 🍔</span>
+                                    <span class="tag" onclick="toggleTag(this)">Travel ✈️</span>
+                                    <span class="tag" onclick="toggleTag(this)">Movies 🎬</span>
+                                    <span class="tag" onclick="toggleTag(this)">Art 🎨</span>
+                                    <span class="tag" onclick="toggleTag(this)">Tech 💻</span>
+                                    <span class="tag" onclick="toggleTag(this)">Memes 😂</span>
+                                </div>
+                                <button type="button" class="btn-secondary" onclick="prevStep(2)">⬅️ Back</button>
+                                <button type="button" class="btn-primary" onclick="nextStep(4)">Next: Future ➡️</button>
+                            </div>
+
+                            <!-- Step 4: Future -->
+                            <div class="wizard-step hidden" id="step-4">
+                                <h3>Step 4: Future Vision 🚀</h3>
+                                <textarea id="setup-dreams" rows="3"
+                                    placeholder="Examples: Travel to Mars, Start a band, Rule the world..."></textarea>
+                                <p class="privacy-note">🔒 Data stays on this device.</p>
+                                <button type="button" class="btn-secondary" onclick="prevStep(3)">⬅️ Back</button>
+                                <button type="button" class="btn-primary" onclick="finishSetup()">✨ Analyze Bond!
+                                    ✨</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: PROFILE -->
+            <section id="view-profile" class="tab-view hidden">
+                <div class="hero-section certificate-header">
+                    <div class="bond-badge" id="profile-status-badge">Verified Bond 🛡️</div>
+                    <h1 class="hero-title">Bond <span class="highlight">Certificate</span> �</h1>
+                    <p class="hero-subtitle">Official records of your unique connection</p>
+                </div>
+
+                <div class="bond-hero profile-hero certificate-hero" id="profile-avatars-container">
+                    <!-- Dynamic avatars here -->
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Card: The Identities -->
+                    <div class="glass-card profile-card certificate-card">
+                        <div class="card-glow"></div>
+                        <h3>Our Connection 💖</h3>
+                        <div id="profile-details-list">
+                            <!-- Dynamic details here -->
+                        </div>
+                    </div>
+
+                    <!-- Card: The Origin -->
+                    <div class="glass-card profile-card certificate-card">
+                        <div class="card-glow"></div>
+                        <h3>Origin Story 📖</h3>
+                        <div id="profile-origin-list">
+                            <!-- Dynamic origin here -->
+                        </div>
+                    </div>
+
+                    <!-- Card: Shared Vibe -->
+                    <div class="glass-card profile-card certificate-card">
+                        <div class="card-glow"></div>
+                        <h3>Digital Vibe 📡</h3>
+                        <div class="tags-container" id="profile-interests">
+                            <!-- Dynamic interests here -->
+                        </div>
+                        <div class="quote-box mt-20">
+                            <p id="profile-dreams" class="quote-text"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-40" style="margin-bottom: 30px; padding-bottom: 60px;">
+                    <button class="btn-primary pulse-btn" onclick="syncProfileToAdmin()"
+                        style="max-width: 300px; margin-bottom: 15px; background: var(--neon-blue); box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);">
+                        🚀 Save & Sync with Admin
+                    </button>
+                    <div class="action-buttons-row"
+                        style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn-ghost" onclick="showEditProfile()" style="min-width: 140px;">✏️ Edit</button>
+                        <button class="btn-ghost" onclick="resetProfile()" style="min-width: 140px;">🔄 Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: GAMES -->
+            <section id="view-games" class="tab-view hidden">
+                <div class="hero-section">
+                    <h1 class="hero-title">Experience <span class="highlight">Grid</span> 💠</h1>
+                    <p class="hero-subtitle">Explore all Bond-Building activities!</p>
+                </div>
+                <div class="game-grid">
+                    <div class="game-card" onclick="openGame('quiz-module')">
+                        <div class="icon">💘</div>
+                        <h3>Bond Quiz</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('flames-module')">
+                        <div class="icon">🔥</div>
+                        <h3>FLAMES</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('radar-module')">
+                        <div class="icon">📡</div>
+                        <h3>Radar</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('future-module')">
+                        <div class="icon">🔮</div>
+                        <h3>Future</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('timeline-module')">
+                        <div class="icon">🕰️</div>
+                        <h3>Timeline</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('letter-module')">
+                        <div class="icon">✉️</div>
+                        <h3>Letter</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('spin-module')">
+                        <div class="icon">🎡</div>
+                        <h3>Fate</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('daily-module')">
+                        <div class="icon">📅</div>
+                        <h3>Daily</h3>
+                    </div>
+                    <div class="game-card" onclick="openGame('lie-module')">
+                        <div class="icon">🤥</div>
+                        <h3>Lie Check</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: HISTORY -->
+            <section id="view-history" class="tab-view hidden">
+                <h2>History 📜</h2>
+                <div id="history-list" class="history-container">
+                    <p class="empty-msg">No saved results yet!</p>
+                </div>
+                <button class="btn-secondary" onclick="clearHistory()">Clear History</button>
+            </section>
+
+            <!-- VIEW: SETTINGS -->
+            <section id="view-settings" class="tab-view hidden">
+                <h2>Settings ⚙️</h2>
+                <div class="settings-card">
+                    <div class="setting-item">
+                        <span>Dark Mode</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="settings-theme-toggle">
+                            <span class="slider round"></span>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span>Game Mode (Love/Friend)</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="mode-toggle">
+                            <span class="slider round"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-section">
+                    <button class="btn-danger btn-block mb-15" onclick="resetProfile()">Reset Current Bond 🗑️</button>
+                    <p>Version 2.0.1 (Fresh Start Update)</p>
+                    <p>Created for Fun! ✨</p>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <div class="nav-indicator"></div>
+            <button class="nav-item active" id="tab-home" onclick="switchTab('view-home')">
+                <span class="icon">🏠</span>
+                <span class="label">Home</span>
+            </button>
+            <button class="nav-item" id="tab-games" onclick="switchTab('view-games')">
+                <span class="icon">💠</span>
+                <span class="label">Games</span>
+            </button>
+            <button class="nav-item" id="tab-profile" onclick="switchTab('view-profile')">
+                <span class="icon">👤</span>
+                <span class="label">Profile</span>
+            </button>
+            <button class="nav-item" id="tab-history" onclick="switchTab('view-history')">
+                <span class="icon">📜</span>
+                <span class="label">History</span>
+            </button>
+            <button class="nav-item" id="tab-settings" onclick="switchTab('view-settings')">
+                <span class="icon">⚙️</span>
+                <span class="label">Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="script.js?v=3"></script>
+</body>
+
+</html>

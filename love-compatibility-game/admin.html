@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Neon Bond</title>
+    <link rel="stylesheet" href="style.css?v=5">
+    <!-- Removed Font Awesome for pure Emoji/Neon Aesthetic -->
+    <style>
+        /* Only admin-specific layout overrides if needed */
+        .admin-container {
+            padding-top: 100px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-animation" id="bg-animation"></div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-modal" style="z-index: 9999;">
+        <div class="glass-card" style="max-width: 400px; width: 90%; text-align: center; padding: 3rem;">
+            <h2>🔐 Admin Access</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Enter password to view dashboard</p>
+            <input type="password" id="adminPassword" placeholder="Enter password" style="text-align: center;" />
+            <button id="loginBtn" class="btn-primary">Login</button>
+            <p class="error-msg" id="errorMsg" style="color: var(--neon-red); margin-top: 10px; display: none;">
+                Incorrect password. Try again.</p>
+        </div>
+    </div>
+
+    <div class="app-layout">
+
+        <div class="content-area admin-container">
+            <header class="app-header" style="position: fixed; top: 0; left: 0; right: 0; margin: 0; border-radius: 0;">
+                <div class="header-left">
+                    <a href="index.html" class="nav-btn" style="text-decoration: none;">🏠</a>
+                    <div class="logo">Neon Admin ⚡</div>
+                </div>
+                <nav class="header-nav-horizontal">
+                    <a href="#stats-section" class="nav-link">Stats</a>
+                    <a href="#history-section" class="nav-link">History</a>
+                    <a href="#profiles-section" class="nav-link">Profiles</a>
+                </nav>
+                <button id="logoutBtn" class="nav-btn">🚪</button>
+            </header>
+
+            <header class="hero-section" id="stats-section">
+                <h1 class="hero-title">Neon Bond <br><span class="highlight">Analytics</span> ⚡</h1>
+                <p class="hero-subtitle">Game Results & User Data Dashboard</p>
+            </header>
+
+            <div class="search-container">
+                <input type="text" id="adminSearch" class="search-input"
+                    placeholder="🔍 Search names, games, or results...">
+            </div>
+
+            <div class="stats-grid">
+                <div class="glass-card stat-box">
+                    <span class="stat-value-large" id="totalProfiles">0</span>
+                    <span class="stat-label-muted">Active Profiles</span>
+                </div>
+                <div class="glass-card stat-box">
+                    <span class="stat-value-large" id="totalGames">0</span>
+                    <span class="stat-label-muted">Games Played</span>
+                </div>
+                <div class="glass-card stat-box">
+                    <span class="stat-value-large" id="avgScore">0%</span>
+                    <span class="stat-label-muted">Avg Compatibility</span>
+                </div>
+            </div>
+
+            <!-- Game History -->
+            <div class="glass-card" id="history-section" style="margin-bottom: 2rem; padding: 2rem;">
+                <div class="data-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="margin: 0;">📊 Game History</h2>
+                    <div class="btn-group" style="display: flex; gap: 10px;">
+                        <button id="exportHistory" class="btn-ghost"
+                            style="border-color: var(--neon-blue); color: var(--neon-blue);">
+                            📥 Export History
+                        </button>
+                        <button id="clearHistory" class="btn-ghost"
+                            style="border-color: var(--neon-red); color: var(--neon-red);">
+                            🗑️ Clear History
+                        </button>
+                    </div>
+                </div>
+                <div class="neon-table-container">
+                    <table class="neon-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Names</th>
+                                <th>Game</th>
+                                <th>Score</th>
+                                <th>Summary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <!-- Data loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- User Profiles -->
+            <div class="glass-card" id="profiles-section" style="padding: 2rem;">
+                <div class="data-header"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="margin: 0;">💖 User Profiles</h2>
+                    <div class="btn-group" style="display: flex; gap: 10px;">
+                        <button id="exportProfiles" class="btn-ghost"
+                            style="border-color: var(--neon-blue); color: var(--neon-blue);">
+                            📥 Export Profiles
+                        </button>
+                        <a href="index.html" class="btn-ghost" style="text-decoration: none;">
+                            ⬅️ Back to App
+                        </a>
+                    </div>
+                </div>
+                <div class="neon-table-container">
+                    <table class="neon-table">
+                        <thead>
+                            <tr>
+                                <th>Name 1</th>
+                                <th>Name 2</th>
+                                <th>Nickname</th>
+                                <th>Bond Type</th>
+                                <th>Date Met</th>
+                                <th>Interests</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profilesTable">
+                            <!-- Data loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="love-admin.js?v=2"></script>
+    <script>
+        // Floating Background Animation for Admin
+        function initAdminBg() {
+            const container = document.getElementById('bg-animation');
+            if (!container) return;
+            const items = ['💖', '⚡', '✨', '💎', '👾', '🔥'];
+            for (let i = 0; i < 15; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-item';
+                el.innerText = items[Math.floor(Math.random() * items.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDelay = Math.random() * 10 + 's';
+                el.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                container.appendChild(el);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', initAdminBg);
+    </script>
+</body>
+
+</html>
